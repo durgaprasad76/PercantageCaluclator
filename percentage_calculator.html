@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Percentage Calculator</title>
+<link rel="manifest" href="data:application/manifest+json,{
+  &quot;name&quot;: &quot;Percentage Calculator&quot;,
+  &quot;short_name&quot;: &quot;% Calc&quot;,
+  &quot;start_url&quot;: &quot;.&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;background_color&quot;: &quot;%230e2a24&quot;,
+  &quot;theme_color&quot;: &quot;%2310b981&quot;,
+  &quot;icons&quot;: []
+}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="% Calc">
+<meta name="theme-color" content="#0e2a24">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230e2a24'/%3E%3Ctext x='90' y='118' font-family='Arial, sans-serif' font-size='100' font-weight='700' fill='%2310b981' text-anchor='middle'%3E%25%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  html, body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: max(40px, env(safe-area-inset-top)) 15px max(40px, env(safe-area-inset-bottom));
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(52,211,153,0.18), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(99,102,241,0.16), transparent 50%),
+      radial-gradient(circle at 50% 90%, rgba(16,185,129,0.14), transparent 55%),
+      linear-gradient(160deg, #0b1f1c 0%, #0e2a24 45%, #10221e 100%);
+    background-attachment: fixed;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.35),
+      0 2px 8px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255,255,255,0.5);
+    padding: 34px 30px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #10b981, #34d399, #6366f1);
+  }
+
+  h2 {
+    font-family: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-weight: 700;
+    margin: 4px 0 22px;
+    font-size: 24px;
+    color: #0f2e28;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #5b6b67;
+    margin-bottom: 6px;
+    margin-top: 16px;
+    letter-spacing: 0.01em;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 16px;
+    font-weight: 500;
+    border: 1.5px solid #e0e5e3;
+    border-radius: 10px;
+    outline: none;
+    background: #fafcfb;
+    color: #0f2e28;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="number"]:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+    background: #fff;
+  }
+
+  .mode-toggle {
+    display: flex;
+    margin-top: 20px;
+    background: #eef2f0;
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .mode-toggle button {
+    flex: 1;
+    padding: 10px 6px;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #5b6b67;
+    transition: all 0.2s;
+  }
+  .mode-toggle button.active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+  }
+
+  .result-box {
+    margin-top: 24px;
+    background: linear-gradient(145deg, #f0faf6, #e9f5f0);
+    border: 1px solid #d7ede4;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+  .result-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a6a5f;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .result-value {
+    font-family: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #0f2e28;
+    letter-spacing: -0.01em;
+  }
+  .breakdown {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #6b7d78;
+  }
+
+  .bg-symbols {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bg-symbols span {
+    position: absolute;
+    color: rgba(255,255,255,0.22);
+    font-weight: 700;
+    user-select: none;
+    line-height: 1;
+  }
+  .bg-symbols svg {
+    position: absolute;
+    opacity: 0.20;
+  }
+  .card { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<div class="bg-symbols">
+  <span style="top:6%; left:8%; font-size:64px; transform:rotate(-12deg);">$</span>
+  <span style="top:18%; left:80%; font-size:48px; transform:rotate(10deg);">%</span>
+  <span style="top:40%; left:4%; font-size:40px; transform:rotate(8deg);">₹</span>
+  <span style="top:65%; left:88%; font-size:56px; transform:rotate(-8deg);">$</span>
+  <span style="top:80%; left:12%; font-size:52px; transform:rotate(15deg);">%</span>
+  <span style="top:10%; left:45%; font-size:36px; transform:rotate(-6deg);">₹</span>
+  <span style="top:88%; left:60%; font-size:44px; transform:rotate(6deg);">%</span>
+  <span style="top:50%; left:92%; font-size:30px; transform:rotate(-10deg);">₹</span>
+  <span style="top:30%; left:65%; font-size:34px; transform:rotate(12deg);">$</span>
+
+  <svg width="70" height="46" style="top:22%; left:20%; transform:rotate(-10deg);" viewBox="0 0 70 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="68" height="44" rx="6" stroke="white" stroke-width="2.5"/>
+    <rect x="1" y="12" width="68" height="8" fill="white"/>
+    <rect x="8" y="30" width="20" height="5" rx="2" fill="white"/>
+  </svg>
+
+  <svg width="58" height="38" style="top:72%; left:35%; transform:rotate(9deg);" viewBox="0 0 70 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="68" height="44" rx="6" stroke="white" stroke-width="2.5"/>
+    <rect x="1" y="12" width="68" height="8" fill="white"/>
+    <rect x="8" y="30" width="20" height="5" rx="2" fill="white"/>
+  </svg>
+
+  <svg width="46" height="30" style="top:8%; left:65%; transform:rotate(-14deg);" viewBox="0 0 70 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="68" height="44" rx="6" stroke="white" stroke-width="2.5"/>
+    <rect x="1" y="12" width="68" height="8" fill="white"/>
+    <rect x="8" y="30" width="20" height="5" rx="2" fill="white"/>
+  </svg>
+
+  <svg width="42" height="42" style="top:58%; left:6%;" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="21" cy="21" r="19" stroke="white" stroke-width="2.5"/>
+    <path d="M21 10v22M27 14.5c0-2.5-2.7-4.5-6-4.5s-6 2-6 4.5 2.7 4 6 4.5c3.3.5 6 2 6 4.5s-2.7 4.5-6 4.5-6-2-6-4.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+
+  <svg width="36" height="36" style="top:36%; left:78%;" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="21" cy="21" r="19" stroke="white" stroke-width="2.5"/>
+    <path d="M21 10v22M27 14.5c0-2.5-2.7-4.5-6-4.5s-6 2-6 4.5 2.7 4 6 4.5c3.3.5 6 2 6 4.5s-2.7 4.5-6 4.5-6-2-6-4.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<div class="card">
+  <h2>Percentage Calculator</h2>
+
+  <div class="mode-toggle">
+    <button id="btnMinus" class="active">Normal Percentage</button>
+    <button id="btnPlus">To Account</button>
+  </div>
+
+  <label for="money">Money value (amount customer should receive)</label>
+  <input type="number" id="money" value="18000">
+
+  <label for="percent">Percentage charge (X%)</label>
+  <input type="number" id="percent" value="2">
+
+  <label for="transferCharge">Transfer charges (manual, subtracted from total)</label>
+  <input type="number" id="transferCharge" value="0">
+
+  <div class="result-box">
+    <div class="result-label" id="resultLabel">Result (18000 − X%)</div>
+    <div class="result-value" id="resultValue">--</div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+</div>
+
+<script>
+  const moneyInput = document.getElementById('money');
+  const percentInput = document.getElementById('percent');
+  const transferChargeInput = document.getElementById('transferCharge');
+  const resultValue = document.getElementById('resultValue');
+  const resultLabel = document.getElementById('resultLabel');
+  const breakdown = document.getElementById('breakdown');
+  const btnMinus = document.getElementById('btnMinus');
+  const btnPlus = document.getElementById('btnPlus');
+
+  let mode = 'minus'; // 'minus' or 'plus'
+
+  function formatNum(n) {
+    return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function calculate() {
+    const money = parseFloat(moneyInput.value) || 0;
+    const percent = parseFloat(percentInput.value) || 0;
+    const transferCharge = parseFloat(transferChargeInput.value) || 0;
+    let result, change, total, finalTotal;
+
+    if (mode === 'minus') {
+      change = (money * percent) / 100;
+      result = money - change;
+      finalTotal = result - transferCharge;
+      resultLabel.textContent = `Result (${formatNum(money)} − ${percent}%)`;
+      breakdown.textContent = `${formatNum(money)} − ${formatNum(change)} = ${formatNum(result)}`
+        + (transferCharge ? `, − ${formatNum(transferCharge)} (transfer charge) = ${formatNum(finalTotal)}` : '');
+      resultValue.textContent = formatNum(finalTotal);
+    } else {
+      total = money / (1 - percent / 100);
+      change = total - money;
+      finalTotal = total + transferCharge;
+      resultLabel.textContent = `Total to send (customer gets ${formatNum(money)} after ${percent}% charge)`;
+      breakdown.textContent = `${formatNum(money)} + ${formatNum(change)} (charge) = ${formatNum(total)}`
+        + (transferCharge ? `, + ${formatNum(transferCharge)} (transfer charge) = ${formatNum(finalTotal)}` : '');
+      resultValue.textContent = formatNum(finalTotal);
+    }
+  }
+
+  btnMinus.addEventListener('click', () => {
+    mode = 'minus';
+    btnMinus.classList.add('active');
+    btnPlus.classList.remove('active');
+    calculate();
+  });
+
+  btnPlus.addEventListener('click', () => {
+    mode = 'plus';
+    btnPlus.classList.add('active');
+    btnMinus.classList.remove('active');
+    calculate();
+  });
+
+  moneyInput.addEventListener('input', calculate);
+  percentInput.addEventListener('input', calculate);
+  transferChargeInput.addEventListener('input', calculate);
+
+  calculate();
+</script>
+
+</body>
+</html>
